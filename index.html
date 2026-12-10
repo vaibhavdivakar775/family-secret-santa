@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#b3152a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Secret Santa">
+<title>Family Secret Santa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='2' fill='%23b3152a'/%3E%3Crect x='4' width='2' height='10' fill='%23f2b632'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, warm and calm, made for older eyes
+   IDEA a paper gift tag tied to a present
+   PICTURE the gift tag card naming who you buy for
+   COLOUR deep festive red ground, white paper, pine green, gold accent
+   TYPE Baloo 2 for headings, Atkinson Hyperlegible for everything else
+   LAYOUT one centred column, huge buttons, nothing side by side on phones */
+:root{color-scheme:light dark;--bg:light-dark(#b3152a,#4a0a14);--paper:light-dark(#ffffff,#1f1a1b);--ink:light-dark(#1d1416,#fbf3f3);--soft:light-dark(#5e5054,#c9b9bc);--green:light-dark(#11663d,#3fbf7a);--gold:#f2b632;--line:light-dark(#e6d9db,#3a3033);--me:light-dark(#e3f3ea,#163527);--them:light-dark(#fbeef0,#3a1d24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:28px max(5vw,16px) 60px}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;margin:0}
+.top{color:#fff;text-align:center;margin-bottom:22px}
+.top h1{font-size:clamp(36px,8vw,52px);font-weight:800}
+.top p{margin:6px 0 0;font-size:20px;opacity:.95}
+.card{background:var(--paper);border-radius:22px;padding:24px;margin-bottom:22px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.card h2{font-size:30px;margin-bottom:8px}
+.card p.hint{color:var(--soft);margin:0 0 16px}
+.btn{display:block;width:100%;min-height:64px;border:0;border-radius:16px;font:700 24px/1.2 "Atkinson Hyperlegible",sans-serif;padding:14px 18px;cursor:pointer;background:var(--green);color:#fff;margin-top:12px}
+.btn:focus-visible,.name:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.btn:active{transform:translateY(2px)}
+.btn.light{background:transparent;color:var(--ink);border:3px solid var(--line)}
+.btn.red{background:#b3152a}
+.btn:disabled{opacity:.5;cursor:default}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.name{min-height:110px;border:3px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);font:800 30px/1.1 "Baloo 2",sans-serif;cursor:pointer;padding:10px;overflow-wrap:anywhere}
+.name:hover{border-color:var(--green)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea{width:100%;font:22px/1.4 "Atkinson Hyperlegible",sans-serif;padding:14px;border:3px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+input.pin{font-size:40px;letter-spacing:.4em;text-align:center;font-weight:700}
+.err{color:#d11a2a;font-weight:700;margin:10px 0 0;min-height:1.5em}
+:root[data-theme=dark] .err{color:#ff8a95}
+.tag{position:relative;background:var(--paper);border-radius:22px;padding:0;margin-bottom:22px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.tag svg{display:block;width:100%;height:auto}
+.tag .say{padding:4px 24px 24px;text-align:center}
+.tag .say .small{font-size:20px;color:var(--soft);margin:0}
+.tag .say .big{font:800 clamp(44px,12vw,68px)/1 "Baloo 2",sans-serif;color:#b3152a;margin:4px 0 6px;overflow-wrap:anywhere}
+:root[data-theme=dark] .tag .say .big{color:#ff6b7d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag .say .big{color:#ff6b7d}}
+.days{display:inline-block;background:var(--gold);color:#3a2600;font-weight:700;border-radius:999px;padding:6px 18px;margin-top:6px}
+.status{border-radius:14px;padding:12px 16px;font-weight:700;margin-bottom:6px}
+.status.ok{background:var(--me);color:var(--green)}
+.status.todo{background:#fff4d6;color:#7a5200}
+:root[data-theme=dark] .status.todo{background:#3d3010;color:#ffd77a}
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px;max-height:420px;overflow-y:auto}
+.msg{border-radius:16px;padding:12px 16px;max-width:88%}
+.msg.mine{align-self:flex-end;background:var(--me)}
+.msg.theirs{align-self:flex-start;background:var(--them)}
+.msg .who{font-size:16px;font-weight:700;color:var(--soft)}
+.msg .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{color:var(--soft);font-style:italic;margin:10px 0}
+.foot{text-align:center;color:#fff;margin-top:10px}
+.foot button{background:none;border:0;color:#fff;text-decoration:underline;font:18px "Atkinson Hyperlegible",sans-serif;cursor:pointer;padding:12px}
+details.org{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;color:#fff;margin-top:18px}
+details.org summary{cursor:pointer;font-weight:700;font-size:18px}
+details.org .btn{font-size:18px;min-height:52px}
+.confirm{background:#fff4d6;color:#3a2600;border-radius:14px;padding:14px;margin-top:12px}
+.reveal{display:grid;gap:10px;margin-top:10px}
+.reveal div{background:var(--them);border-radius:14px;padding:12px 16px;font-weight:700}
+@media(max-width:420px){.name{font-size:26px;min-height:96px}.card{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tools{display:flex;justify-content:flex-end;gap:10px;margin:-8px 0 14px}
+.tools button{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:999px;font:700 18px "Atkinson Hyperlegible",sans-serif;padding:8px 16px;min-height:44px;cursor:pointer}
+.tools button[aria-pressed=true]{background:#fff;color:#b3152a}
+html.big body{font-size:24px}
+html.big .card h2{font-size:34px}
+html.big input,html.big textarea{font-size:26px}
+html.big .msg .who{font-size:19px}
+.banner{background:var(--gold);color:#3a2600;border-radius:16px;padding:14px 18px;font-weight:700;margin-bottom:18px;text-align:center}
+.banner.off{background:#3a3033;color:#fff}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.row label{margin:0}
+.idea{background:transparent;border:3px solid var(--line);color:var(--ink);border-radius:999px;font:700 18px "Atkinson Hyperlegible",sans-serif;padding:8px 16px;min-height:44px;cursor:pointer}
+.count{font-size:16px;color:var(--soft);text-align:right;margin-top:4px}
+.msg.new{outline:3px solid var(--gold)}
+.msg .newtag{display:inline-block;background:var(--gold);color:#3a2600;border-radius:999px;font-size:14px;padding:0 8px;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#11663d;color:#fff;font-weight:700;font-size:22px;padding:16px 26px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:9}
+.help{color:#fff;font-size:17px;text-align:center;margin:16px 0 0;opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Family Secret Santa</h1>
+    <p id="sub">Gifts are opened on New Year's Day</p>
+  </div>
+  <div class="tools"><button id="bigBtn" aria-pressed="false">Bigger text</button></div>
+  <div id="net" hidden></div>
+  <div id="app"><div class="card"><h2>Opening the game…</h2><p class="hint">One moment please.</p></div></div>
+  <div class="foot" id="foot"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+// ===== Firebase Realtime Database (free). The game lives under ROOT. =====
+const ROOT = 'https://family-santa-87c8f-default-rtdb.asia-southeast1.firebasedatabase.app';
+// ===========================================================================
+const ORGANISER = 2; // Vaibhav can clear forgotten passwords
+
+const app = document.getElementById('app');
+const foot = document.getElementById('foot');
+const sub = document.getElementById('sub');
+const net = document.getElementById('net');
+const toastEl = document.getElementById('toast');
+let game = null, events = {}, pins = {}, msgs = [], loaded = false, online = true;
+let me = null, pendingName = null;
+let draft = {a:'', b:''};
+let seenAt = 0; // newest note time this person had seen when they opened the page
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash = s => { let h = 5381; s = 'santa-salt-' + s; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h >>> 0); };
+const dec = s => { try { return JSON.parse(decodeURIComponent(escape(atob(String(s).split('').reverse().join(''))))); } catch(e) { return null; } };
+const pad = n => String(n).padStart(2,'0');
+const dayOf = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
+const todayStr = () => dayOf(Date.now());
+const parseDay = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const daysLeft = () => { const t = new Date(); t.setHours(0,0,0,0); return Math.round((parseDay(game.giftDate) - t) / 86400000); };
+const when = ms => new Date(ms).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e) {} } };
+const typing = () => document.activeElement && ['TEXTAREA','INPUT'].includes(document.activeElement.tagName);
+
+const IDEAS_GIFTEE = [
+  'Good morning! Your Secret Santa is thinking of you today.',
+  'Here is a clue: your gift is something you will use often.',
+  'Clue: it is not something to eat!',
+  'I have already found your gift. I think you will smile.',
+  'Your gift is wrapped and hidden. Can you guess who I am?',
+  'Clue: the colour of your gift is one of your favourites.',
+  'Have a lovely day! Only a few more days until New Year.',
+  'I know you very well, and that helped me choose your gift.'
+];
+const IDEAS_SANTA = [
+  'Thank you for the kind note! It made my day.',
+  'Can I have a small clue? Is it something to wear?',
+  'I think I know who you are!',
+  'Please give me one more clue tomorrow.',
+  'Thank you, Secret Santa. I cannot wait for New Year!'
+];
+
+// ---------- bigger text ----------
+const bigBtn = document.getElementById('bigBtn');
+function setBig(on){ document.documentElement.classList.toggle('big', on); bigBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); bigBtn.textContent = on ? 'Normal text' : 'Bigger text'; store.set('ss-big', on ? '1' : null); }
+setBig(store.get('ss-big') === '1');
+bigBtn.addEventListener('click', () => setBig(!document.documentElement.classList.contains('big')));
+
+function toast(t){ toastEl.textContent = t; toastEl.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => toastEl.hidden = true, 2600); }
+function showNet(){
+  if (!loaded) { net.hidden = true; return; }
+  net.hidden = online;
+  net.className = 'banner off';
+  net.textContent = 'No internet right now. New notes will appear when the connection is back.';
+}
+
+// ---------- database ----------
+async function api(path, opts){
+  const r = await fetch(ROOT + '/' + path + '.json', {cache:'no-store', ...opts});
+  if (!r.ok) throw new Error('code ' + r.status);
+  return r.json();
+}
+async function addEvent(ev){
+  const j = await api('events', {method:'POST', body: JSON.stringify(ev)});
+  events[j.name] = ev;
+  fold();
+}
+function fold(){
+  const evs = Object.entries(events).filter(([id, e]) => e && game && e.g === game.at).map(([id, e]) => ({id, ...e})).sort((a,b) => a.at - b.at);
+  pins = {}; msgs = [];
+  for (const e of evs) {
+    if (e.k === 'pin') pins[e.i] = e.h;
+    else if (e.k === 'clr') delete pins[e.i];
+    else if (e.k === 'msg') msgs.push(e);
+  }
+}
+function after(){
+  fold();
+  const who = store.get('ss-me3');
+  if (me == null && who && who.split(':')[0] == String(game.at) && pins[+who.split(':')[1]]) enter(+who.split(':')[1]);
+  const first = !loaded; loaded = true; online = true; showNet();
+  // only re-draw when something this person can see has changed, so buttons never jump under a finger
+  const sig = view();
+  if (first || (sig !== lastSig && !typing())) { lastSig = sig; render(); }
+}
+let lastSig = '';
+function view(){
+  if (me == null) return 'who:' + pendingName + ':' + JSON.stringify(pins);
+  return 'home:' + me + ':' + msgs.filter(m => m.from === me || m.to === me).map(m => m.at).join(',') + ':' + (me === ORGANISER ? JSON.stringify(pins) : '');
+}
+async function poll(){
+  try {
+    if (!game) game = await api('game');
+    if (!game) { app.innerHTML = '<div class="card"><h2>The game is not set up yet</h2><p class="hint">Please ask Vaibhav.</p></div>'; return; }
+    events = await api('events') || {};
+    after();
+  } catch(e) {
+    online = false; showNet();
+    if (!loaded) app.innerHTML = '<div class="card"><h2>Could not connect</h2><p class="hint">Please check the internet, then pull down or reload the page.</p></div>';
+  }
+}
+function live(){
+  // Firebase streams changes, so new notes show up within a second or two
+  let es;
+  try { es = new EventSource(ROOT + '/events.json'); } catch(e) { return; }
+  const apply = (type, raw) => {
+    let d; try { d = JSON.parse(raw); } catch(e) { return; }
+    if (!d || !game) return;
+    const parts = d.path.split('/').filter(Boolean);
+    if (!parts.length) {
+      if (type === 'put') events = d.data || {};
+      else Object.assign(events, d.data || {});
+    } else if (parts.length === 1) {
+      if (d.data == null) delete events[parts[0]]; else events[parts[0]] = d.data;
+    } else return poll();
+    after();
+  };
+  es.addEventListener('put', e => apply('put', e.data));
+  es.addEventListener('patch', e => apply('patch', e.data));
+  es.onopen = () => { if (!online) { online = true; showNet(); } };
+}
+
+// ---------- screens ----------
+function render(){
+  if (!loaded || !game) return;
+  lastSig = view();
+  if (me == null && pendingName == null) return renderWho();
+  if (me == null) return renderPin();
+  renderHome();
+}
+
+function enter(i){
+  me = i; pendingName = null;
+  store.set('ss-me3', game.at + ':' + i);
+  seenAt = +(store.get('ss-seen-' + game.at + '-' + i) || 0);
+}
+
+function renderWho(){
+  sub.textContent = "Gifts are opened on New Year's Day";
+  app.innerHTML = `<div class="card">
+    <h2>Who are you?</h2>
+    <p class="hint">Tap your own name.</p>
+    <div class="names">${game.names.map((n,i)=>`<button class="name" data-i="${i}">${esc(n)}</button>`).join('')}</div>
+  </div>
+  <p class="help">Tip: add this page to your phone's home screen so it opens like an app.</p>`;
+  app.querySelectorAll('.name').forEach(b => b.addEventListener('click', () => { pendingName = +b.dataset.i; render(); }));
+  renderFoot();
+}
+
+function renderPin(){
+  const i = pendingName, name = game.names[i], has = !!pins[i];
+  app.innerHTML = `<div class="card">
+    <h2>Hello, ${esc(name)}</h2>
+    <p class="hint">${has ? 'Type your password.' : 'This is your first time. Make up a password so nobody else can see your page. Write it down somewhere safe.'}</p>
+    <form id="pf">
+      <label for="pin">${has ? 'Password' : 'Make up a password'}</label>
+      <input id="pin" type="password" class="pw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      ${has ? '' : '<label for="pin2">Type the same password again</label><input id="pin2" type="password" class="pw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'}
+      <label style="font-weight:400;display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="show" style="width:28px;height:28px"> Show the password</label>
+      <p class="err" id="perr"></p>
+      <button class="btn" type="submit" id="go">${has ? 'Sign in' : 'Save my password'}</button>
+      <button class="btn light" type="button" id="back">That is not me, go back</button>
+    </form>
+    ${has ? '<p class="hint" style="margin-top:16px">Forgot your password? Ask Vaibhav to clear it. Then you can make a new one.</p>' : ''}
+  </div>`;
+  document.getElementById('pin').focus();
+  document.getElementById('show').addEventListener('change', e => app.querySelectorAll('input.pw').forEach(x => x.type = e.target.checked ? 'text' : 'password'));
+  document.getElementById('back').addEventListener('click', () => { pendingName = null; render(); });
+  document.getElementById('pf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = document.getElementById('pin').value.trim(), err = document.getElementById('perr');
+    if (v.length < 3) { err.textContent = 'Please type a password (at least 3 letters or numbers).'; return; }
+    const h = hash(i + ':' + v);
+    if (has) {
+      if (pins[i] !== h) { err.textContent = 'That password is not right. Please try again. Capital letters matter.'; return; }
+    } else {
+      if (document.getElementById('pin2').value.trim() !== v) { err.textContent = 'The two passwords are different. Please try again.'; return; }
+      const go = document.getElementById('go'); go.disabled = true; go.textContent = 'Saving…';
+      try { await addEvent({k:'pin', i, h, at: Date.now(), g: game.at}); }
+      catch(x) { go.disabled = false; go.textContent = 'Save my password'; err.textContent = 'Could not save. Check the internet and try again.'; return; }
+    }
+    enter(i); document.activeElement.blur(); render(); window.scrollTo(0, 0);
+  });
+  renderFoot();
+}
+
+function thread(list, mine, otherLabel){
+  return `<div class="chat">${list.map(m => {
+    const mm = m.from === mine, isNew = !mm && m.at > seenAt;
+    return `<div class="msg ${mm ? 'mine' : 'theirs'}${isNew ? ' new' : ''}"><div class="who">${mm ? 'You' : esc(otherLabel)} · ${esc(when(m.at))}${isNew ? '<span class="newtag">New</span>' : ''}</div><div class="txt">${esc(m.text)}</div></div>`;
+  }).join('')}</div>`;
+}
+
+function renderHome(){
+  const names = game.names, p = dec(game.p);
+  if (!p) { app.innerHTML = '<div class="card"><h2>Something went wrong</h2><p class="hint">Please ask Vaibhav to look at the game.</p></div>'; return; }
+  const giftee = p[me], santa = +Object.keys(p).find(k => p[k] === me);
+  const left = daysLeft(), revealed = left <= 0;
+  const withGiftee = msgs.filter(m => (m.from === me && m.to === giftee) || (m.from === giftee && m.to === me));
+  const withSanta = msgs.filter(m => (m.from === santa && m.to === me) || (m.from === me && m.to === santa));
+  const mySent = msgs.filter(m => m.from === me && m.to === giftee);
+  const sentToday = mySent.some(m => dayOf(m.at) === todayStr());
+  const daysSent = new Set(mySent.map(m => dayOf(m.at))).size;
+  const newCount = msgs.filter(m => m.to === me && m.at > seenAt).length;
+  const santaLabel = revealed ? names[santa] + ' (your Secret Santa)' : 'Your Secret Santa';
+  sub.textContent = 'Hello, ' + names[me];
+
+  app.innerHTML = `
+  ${newCount ? `<div class="banner">You have ${newCount} new ${newCount === 1 ? 'note' : 'notes'}! Look for the yellow outline.</div>` : ''}
+  <div class="tag">
+    <svg viewBox="0 0 600 170" aria-hidden="true">
+      <rect x="0" y="0" width="600" height="170" fill="#b3152a"/>
+      <rect x="270" y="0" width="60" height="170" fill="#f2b632"/>
+      <rect x="0" y="62" width="600" height="46" fill="#f2b632"/>
+      <path d="M300 85 C 230 20, 190 40, 215 80 C 225 98, 270 92, 300 85 Z" fill="#11663d"/>
+      <path d="M300 85 C 370 20, 410 40, 385 80 C 375 98, 330 92, 300 85 Z" fill="#11663d"/>
+      <path d="M300 85 C 270 120, 250 150, 240 170 L 262 170 C 272 150, 288 125, 300 85 Z" fill="#0c4e2e"/>
+      <path d="M300 85 C 330 120, 350 150, 360 170 L 338 170 C 328 150, 312 125, 300 85 Z" fill="#0c4e2e"/>
+      <circle cx="300" cy="85" r="18" fill="#0c4e2e"/>
+      ${[40,110,500,560,170,440].map((x,k)=>`<circle cx="${x}" cy="${[30,140,30,140,25,145][k]}" r="${k%2?5:7}" fill="#fff" opacity=".7"/>`).join('')}
+    </svg>
+    <div class="say">
+      <p class="small">You are buying a gift for</p>
+      <p class="big">${esc(names[giftee])}</p>
+      <p class="small">Keep it a secret!</p>
+      <span class="days">${revealed ? 'It is gift day! Open your presents' : left === 1 ? '1 day until gift day' : left + ' days until gift day'}</span>
+    </div>
+  </div>
+
+  ${revealed ? `<div class="card"><h2>Who was whose Secret Santa</h2><div class="reveal">${names.map((n,i)=>`<div>${esc(n)} gave a gift to ${esc(names[p[i]])}</div>`).join('')}</div></div>` : ''}
+
+  <div class="card">
+    <h2>Notes from your Secret Santa</h2>
+    <p class="hint">Someone in the family is buying you a gift. ${revealed ? '' : 'You do not know who. '}You can write back to them here.</p>
+    ${withSanta.length ? thread(withSanta, me, santaLabel) : `<p class="empty">No notes yet. Check again later today.</p>`}
+    <div class="row"><label for="tb">Write back to your Secret Santa</label><button class="idea" data-for="tb">Give me an idea</button></div>
+    <textarea id="tb" maxlength="600" placeholder="Type your reply here">${esc(draft.b)}</textarea>
+    <div class="count" id="cb"></div>
+    <p class="err" id="eb"></p>
+    <button class="btn red" id="sb">Send to my Secret Santa</button>
+  </div>
+
+  <div class="card">
+    <h2>Send a secret note to ${esc(names[giftee])}</h2>
+    <p class="hint">${esc(names[giftee])} will not know it is from you. Try to send one every day: a clue, a joke or kind words.</p>
+    <div class="status ${sentToday ? 'ok' : 'todo'}">${sentToday ? '✓ You sent today’s note. Well done!' : 'You have not sent today’s note yet.'}${daysSent ? ` You have sent notes on ${daysSent} ${daysSent === 1 ? 'day' : 'days'}.` : ''}</div>
+    ${withGiftee.length ? thread(withGiftee, me, names[giftee]) : `<p class="empty">No notes yet.</p>`}
+    <div class="row"><label for="ta">Your note</label><button class="idea" data-for="ta">Give me an idea</button></div>
+    <textarea id="ta" maxlength="600" placeholder="Type your note here">${esc(draft.a)}</textarea>
+    <div class="count" id="ca"></div>
+    <p class="err" id="ea"></p>
+    <button class="btn" id="sa">Send secret note</button>
+  </div>`;
+
+  app.querySelectorAll('.chat').forEach(c => c.scrollTop = c.scrollHeight);
+  const ta = document.getElementById('ta'), tb = document.getElementById('tb');
+  const count = (box, id) => { const n = box.value.length; document.getElementById(id).textContent = n > 450 ? (600 - n) + ' letters left' : ''; };
+  ta.addEventListener('input', () => { draft.a = ta.value; count(ta, 'ca'); });
+  tb.addEventListener('input', () => { draft.b = tb.value; count(tb, 'cb'); });
+  app.querySelectorAll('.idea').forEach(b => b.addEventListener('click', () => {
+    const box = document.getElementById(b.dataset.for), list = b.dataset.for === 'ta' ? IDEAS_GIFTEE : IDEAS_SANTA;
+    let pick; do { pick = list[Math.floor(Math.random() * list.length)]; } while (list.length > 1 && pick === box.value);
+    box.value = pick; box.dispatchEvent(new Event('input'));
+  }));
+  document.getElementById('sa').addEventListener('click', e => send(e.target, ta, 'a', giftee, 'ea', 'Sent! ' + names[giftee] + ' will see it.'));
+  document.getElementById('sb').addEventListener('click', e => send(e.target, tb, 'b', santa, 'eb', 'Sent to your Secret Santa!'));
+  // everything on screen now counts as seen next time
+  const newest = Math.max(0, ...msgs.filter(m => m.to === me).map(m => m.at));
+  if (newest) store.set('ss-seen-' + game.at + '-' + me, String(newest));
+  renderFoot();
+}
+
+async function send(btn, box, key, to, errId, okText){
+  const text = box.value.trim(), err = document.getElementById(errId);
+  if (!text) { err.textContent = 'Please write something first.'; box.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    await addEvent({k:'msg', from: me, to, text, at: Date.now(), g: game.at});
+    draft[key] = '';
+    box.blur(); render(); toast(okText);
+  } catch(x) {
+    btn.disabled = false; btn.textContent = 'Try again';
+    err.textContent = 'Not sent. Check the internet and try again.';
+  }
+}
+
+function renderFoot(){
+  let h = '';
+  if (me != null) h += `<button id="out">Not ${esc(game.names[me])}? Tap here to sign out</button>`;
+  if (me === ORGANISER) {
+    h += `<details class="org"><summary>Organiser tools</summary>
+      <p style="font-size:17px;margin:10px 0 0">Clear someone's password if they forgot it. They make a new one next time.</p>
+      ${game.names.map((n,i)=>`<button class="btn light clr" style="color:#fff" data-i="${i}" ${pins[i]?'':'disabled'}>${pins[i] ? 'Clear password for ' + esc(n) : esc(n) + ' has no password yet'}</button>`).join('')}
+    </details>`;
+  }
+  foot.innerHTML = h;
+  const out = document.getElementById('out');
+  if (out) out.addEventListener('click', () => { me = null; seenAt = 0; store.set('ss-me3', null); render(); window.scrollTo(0, 0); });
+  foot.querySelectorAll('.clr').forEach(b => b.addEventListener('click', async () => {
+    try { await addEvent({k:'clr', i: +b.dataset.i, at: Date.now(), g: game.at}); renderFoot(); foot.querySelector('details').open = true; toast('Password cleared'); } catch(x) { toast('Could not clear. Try again.'); }
+  }));
+}
+
+poll().then(live);
+setInterval(poll, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+window.addEventListener('online', poll);
+window.addEventListener('offline', () => { online = false; showNet(); });
+}
+</script>
+</body>
+</html>
