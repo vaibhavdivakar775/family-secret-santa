@@ -199,12 +199,13 @@ function after(){
 }
 let lastSig = '';
 function view(){
-  if (me == null) return 'who:' + pendingName + ':' + JSON.stringify(pins);
-  return 'home:' + me + ':' + msgs.filter(m => m.from === me || m.to === me).map(m => m.at).join(',') + ':' + (me === ORGANISER ? JSON.stringify(pins) : '');
+  if (me == null) return 'who:' + pendingName + ':' + JSON.stringify(pins) + ':' + game.p;
+  return 'home:' + game.p + ':' + me + ':' + msgs.filter(m => m.from === me || m.to === me).map(m => m.at).join(',') + ':' + (me === ORGANISER ? JSON.stringify(pins) : '');
 }
 async function poll(){
   try {
-    if (!game) game = await api('game');
+    const g = await api('game');
+    if (g) game = g;
     if (!game) { app.innerHTML = '<div class="card"><h2>The game is not set up yet</h2><p class="hint">Please ask Vaibhav.</p></div>'; return; }
     events = await api('events') || {};
     after();
